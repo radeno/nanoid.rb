@@ -119,4 +119,35 @@ describe Nanoid do
     assert_equal(50, id.size)
     assert_empty(id.chars - %w[a b])
   end
+
+  it 'returns mutable strings' do
+    [
+      Nanoid.generate,
+      Nanoid.generate(alphabet: '1234567890abcdef'),
+      Nanoid.generate(non_secure: true),
+      Nanoid.generate(size: 0)
+    ].each do |id|
+      refute id.frozen?
+    end
+  end
+
+  # Ruby 3.4 warns when code mutates a string literal, which will be frozen
+  # by default in a future Ruby. `Warning[]=` arrived in Ruby 2.7.2.
+  if Warning.respond_to?(:[]=)
+    it 'does not mutate string literals' do
+      deprecated = Warning[:deprecated]
+      Warning[:deprecated] = true
+
+      # `begin`: Ruby 2.0 cannot parse `ensure` directly in a `do` block.
+      begin
+        assert_silent do
+          Nanoid.generate
+          Nanoid.generate(alphabet: '1234567890abcdef')
+          Nanoid.generate(non_secure: true)
+        end
+      ensure
+        Warning[:deprecated] = deprecated
+      end
+    end
+  end
 end

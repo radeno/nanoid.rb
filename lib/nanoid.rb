@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'securerandom'
 
 module Nanoid
@@ -5,7 +7,8 @@ module Nanoid
 
   def self.generate(size: 21, alphabet: SAFE_ALPHABET, non_secure: false)
     size = normalize_size(size)
-    return '' if size.zero?
+    # Every literal here is frozen, but callers get a mutable ID as before.
+    return ''.dup if size.zero?
 
     return non_secure_generate(size, alphabet) if non_secure
 
@@ -36,7 +39,8 @@ module Nanoid
   def self.simple_generate(size)
     bytes = random_bytes(size)
 
-    (0...size).reduce('') do |acc, i|
+    # `''.dup`, not `+''` or `String.new(encoding:)`: both need Ruby 2.3.
+    (0...size).reduce(''.dup) do |acc, i|
       acc << SAFE_ALPHABET[bytes[i] & 63]
     end
   end
@@ -52,7 +56,7 @@ module Nanoid
     mask = alphabet_mask(alphabet_size)
     step = (1.6 * mask * size / alphabet_size).ceil
 
-    id = ''
+    id = ''.dup
 
     loop do
       # Request `step` bytes (not `size`), matching upstream: `step` is
@@ -76,7 +80,7 @@ module Nanoid
 
     alphabet_size = alphabet.size
 
-    id = ''
+    id = ''.dup
 
     size.times do
       id << alphabet[(Random.rand * alphabet_size).floor]
