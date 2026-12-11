@@ -132,8 +132,9 @@ describe Nanoid do
   end
 
   # Ruby 3.4 warns when code mutates a string literal, which will be frozen
-  # by default in a future Ruby. `Warning[]=` arrived in Ruby 2.7.2.
-  if Warning.respond_to?(:[]=)
+  # by default in a future Ruby. `Warning` arrived in Ruby 2.4, and
+  # `Warning[]=` in Ruby 2.7.2.
+  if defined?(Warning) && Warning.respond_to?(:[]=)
     it 'does not mutate string literals' do
       deprecated = Warning[:deprecated]
       Warning[:deprecated] = true
