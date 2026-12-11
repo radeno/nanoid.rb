@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-11
+
+### Fixed
+
+- `Nanoid.generate` no longer appends to string literals, so Ruby 3.4 and newer print no "literal string will be frozen in the future" warning, and the gem keeps working once string literals are frozen by default. The library now declares `# frozen_string_literal: true`; generated IDs are still mutable, unfrozen strings.
+
+### Changed
+
+- The test suite also runs on Ruby 4.0.
+
 ## [2.0.1] - 2026-10-17
 
 ### Fixed
